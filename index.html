@@ -16,14 +16,29 @@
     <select id="medioPago">
       <option value="efectivo">Efectivo</option>
       <option value="qr">QR</option>
+      <option value="transferencia">Transferencia</option>
       <option value="debito">Débito</option>
       <option value="credito">Crédito</option>
     </select>
+    <input type="date" id="fecha-acreditacion" hidden>
     <button type="submit">Agregar venta</button>
   </form>
 
-  <h2>Ventas cargadas</h2>
+  <h2>Hoja de ventas</h2>
   <ul id="lista-ventas"></ul>
+
+  <h2>Tarjetas</h2>
+  <ul id="lista-tarjetas"></ul>
+
+  <h2>QR y transferencias</h2>
+  <ul id="lista-qr-transferencias"></ul>
+
+  <h2>Total del día</h2>
+  <p id="total">$0</p>
+  <p id="total-almacen">Almacén: $0</p>
+  <p id="total-cigarrillos">Cigarrillos: $0</p>
+  <p id="total-efectivo">Efectivo: $0</p>
+  <p id="total-virtual">Virtual: $0</p>
 
   <script src="app.js"></script>
 </body>
