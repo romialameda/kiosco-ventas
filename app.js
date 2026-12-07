@@ -4,6 +4,9 @@ const selectCategoria = document.getElementById("categoria")
 const selectMedioPago = document.getElementById("medioPago")
 const formulario = document.getElementById("form-venta")
 const ventas = []
+const listaVentas = document.getElementById("lista-ventas")
+
+
 const RECARGOS = {
   efectivo: 0,
   qr: 0,
@@ -11,12 +14,13 @@ const RECARGOS = {
   credito: 0.10
 };
 
- const COMISIONES = {
+const COMISIONES = {
     efectivo: 0,
     qr: 0.0145,
     debito: 0,
     credito: 0
-    };
+};
+
 
 formulario.addEventListener("submit", function(event){
     event.preventDefault();
@@ -42,5 +46,8 @@ formulario.addEventListener("submit", function(event){
     console.log(venta)
     ventas.push(venta)
 
-    console.log(ventas)
+    const item = document.createElement("li")
+    item.textContent = `$${importe} - ${categoria} - ${medioPago}`
+    listaVentas.appendChild(item)
+
 })
