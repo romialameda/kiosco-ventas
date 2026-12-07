@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Kiosco</title>
+</head>
+<body>
+  <h1>Ventas del día</h1>
+
+  <form id="form-venta">
+    <input type="number" id="monto" placeholder="Monto" required>
+    <select id="categoria">
+      <option value="almacen">Almacén</option>
+      <option value="cigarrillos">Cigarrillos</option>
+    </select>
+    <select id="medioPago">
+      <option value="efectivo">Efectivo</option>
+      <option value="qr">QR</option>
+      <option value="debito">Débito</option>
+      <option value="credito">Crédito</option>
+    </select>
+    <button type="submit">Agregar venta</button>
+  </form>
+
+  <script src="app.js"></script>
+</body>
+</html>
