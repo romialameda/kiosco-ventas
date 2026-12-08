@@ -4,6 +4,7 @@ const inputMonto = document.getElementById("monto")
 const selectCategoria = document.getElementById("categoria")
 const selectMedioPago = document.getElementById("medioPago")
 const inputFecha = document.getElementById("fecha-acreditacion")
+const textoACobrar = document.getElementById("a-cobrar")
 const listaVentas = document.getElementById("lista-ventas")
 const listaTarjetas = document.getElementById("lista-tarjetas")
 const listaQrTransferencias = document.getElementById("lista-qr-transferencias")
@@ -12,6 +13,7 @@ const textoTotalAlmacen = document.getElementById("total-almacen")
 const textoTotalCigarrillos = document.getElementById("total-cigarrillos")
 const textoTotalEfectivo = document.getElementById("total-efectivo")
 const textoTotalVirtual = document.getElementById("total-virtual")
+const textoTotalTarjetas = document.getElementById("total-tarjetas")
 
 // Configuración
 const RECARGOS = {
@@ -52,10 +54,29 @@ function ventasDeHoy() {
     return ventas.filter(v => v.fecha === hoy)
 }
 
+function calcularRecargo(importe, medioPago) {
+    return Math.round(importe * RECARGOS[medioPago])
+}
+
 function actualizarCampoFecha() {
     const esTarjeta = MEDIOS_TARJETA.includes(selectMedioPago.value)
     inputFecha.hidden = !esTarjeta
     inputFecha.required = esTarjeta
+}
+
+function actualizarACobrar() {
+    const medioPago = selectMedioPago.value
+    const importe = Number(inputMonto.value)
+    const esTarjeta = MEDIOS_TARJETA.includes(medioPago)
+
+    if (!esTarjeta || importe === 0) {
+        textoACobrar.hidden = true
+        return
+    }
+
+    const cobrado = importe + calcularRecargo(importe, medioPago)
+    textoACobrar.textContent = `Cobrar en posnet: $${cobrado}`
+    textoACobrar.hidden = false
 }
 
 function guardarVentas() {
@@ -109,6 +130,7 @@ function actualizarTotales() {
     let totalCigarrillos = 0
     let totalEfectivo = 0
     let totalVirtual = 0
+    let totalTarjetas = 0
 
     for (const v of ventasDeHoy()) {
         total += v.importe
@@ -121,8 +143,10 @@ function actualizarTotales() {
 
         if (v.medioPago === "efectivo") {
             totalEfectivo += v.importe
-        } else {
+        } else if (MEDIOS_QR_TRANSFERENCIA.includes(v.medioPago)) {
             totalVirtual += v.importe
+        } else if (MEDIOS_TARJETA.includes(v.medioPago)) {
+            totalTarjetas += v.importe
         }
     }
 
@@ -131,6 +155,7 @@ function actualizarTotales() {
     textoTotalCigarrillos.textContent = `Cigarrillos: $${totalCigarrillos}`
     textoTotalEfectivo.textContent = `Efectivo: $${totalEfectivo}`
     textoTotalVirtual.textContent = `Virtual: $${totalVirtual}`
+    textoTotalTarjetas.textContent = `Tarjetas: $${totalTarjetas}`
 }
 
 function mostrarTodo() {
@@ -147,6 +172,8 @@ function mostrarTodo() {
 
 // Eventos
 selectMedioPago.addEventListener("change", actualizarCampoFecha)
+selectMedioPago.addEventListener("change", actualizarACobrar)
+inputMonto.addEventListener("input", actualizarACobrar)
 
 formulario.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -155,12 +182,9 @@ formulario.addEventListener("submit", function (event) {
     const categoria = selectCategoria.value
     const medioPago = selectMedioPago.value
 
-    const porcentajeRecargo = RECARGOS[medioPago]
-    const porcentajeComision = COMISIONES[medioPago]
-
-    const recargo = Math.round(importe * porcentajeRecargo)
+    const recargo = calcularRecargo(importe, medioPago)
     const cobrado = importe + recargo
-    const comision = cobrado * porcentajeComision
+    const comision = cobrado * COMISIONES[medioPago]
 
     const venta = {
         id: Date.now(),
@@ -184,6 +208,7 @@ formulario.addEventListener("submit", function (event) {
     inputFecha.value = ""
     selectMedioPago.value = "efectivo"
     actualizarCampoFecha()
+    actualizarACobrar()
     inputMonto.focus()
 })
 
