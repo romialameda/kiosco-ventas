@@ -62,10 +62,30 @@ function guardarVentas() {
     localStorage.setItem("ventas", JSON.stringify(ventas))
 }
 
+function borrarVenta(id) {
+    const venta = ventas.find(v => v.id === id)
+    const confirmado = confirm(`¿Borrar la venta de $${venta.importe} (${venta.hora})?`)
+    if (!confirmado) {
+        return
+    }
+
+    const posicion = ventas.findIndex(v => v.id === id)
+    ventas.splice(posicion, 1)
+    guardarVentas()
+    mostrarTodo()
+}
+
 function mostrarVenta(venta) {
-    // Hoja de ventas: todas
+    // Hoja de ventas: todas, con botón para borrar
     const itemVenta = document.createElement("li")
-    itemVenta.textContent = `${venta.hora} - $${venta.importe} - ${venta.categoria}`
+    itemVenta.textContent = `${venta.hora} - $${venta.importe} - ${venta.categoria} `
+
+    const botonBorrar = document.createElement("button")
+    botonBorrar.textContent = "Borrar"
+    botonBorrar.addEventListener("click", function () {
+        borrarVenta(venta.id)
+    })
+    itemVenta.appendChild(botonBorrar)
     listaVentas.appendChild(itemVenta)
 
     // Cuaderno de tarjetas: débito y crédito
@@ -113,6 +133,18 @@ function actualizarTotales() {
     textoTotalVirtual.textContent = `Virtual: $${totalVirtual}`
 }
 
+function mostrarTodo() {
+    // Vaciar las listas y volver a dibujarlas desde cero
+    listaVentas.innerHTML = ""
+    listaTarjetas.innerHTML = ""
+    listaQrTransferencias.innerHTML = ""
+
+    for (const v of ventasDeHoy()) {
+        mostrarVenta(v)
+    }
+    actualizarTotales()
+}
+
 // Eventos
 selectMedioPago.addEventListener("change", actualizarCampoFecha)
 
@@ -131,6 +163,7 @@ formulario.addEventListener("submit", function (event) {
     const comision = cobrado * porcentajeComision
 
     const venta = {
+        id: Date.now(),
         fecha: fechaDeHoy(),
         hora: horaActual(),
         importe,
@@ -144,8 +177,7 @@ formulario.addEventListener("submit", function (event) {
 
     ventas.push(venta)
     guardarVentas()
-    mostrarVenta(venta)
-    actualizarTotales()
+    mostrarTodo()
 
     // Dejar el formulario listo para la próxima venta
     inputMonto.value = ""
@@ -155,8 +187,5 @@ formulario.addEventListener("submit", function (event) {
     inputMonto.focus()
 })
 
-// Al abrir la página: mostrar solo las ventas de hoy
-for (const v of ventasDeHoy()) {
-    mostrarVenta(v)
-}
-actualizarTotales()
+// Al abrir la página
+mostrarTodo()
