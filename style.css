@@ -1,0 +1,175 @@
+:root {
+  --color-principal: #2e7d4f;
+  --color-fondo: #f2f4f3;
+  --color-borde: #d5dbd8;
+  --color-texto: #1f2a24;
+  --color-suave: #5f6b65;
+  --color-peligro: #c0392b;
+  --color-aviso: #fff4d6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1 {
+  font-size: 1.4rem;
+  margin: 8px 0 16px;
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 0 0 12px;
+  color: var(--color-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.card {
+  background: white;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Formulario */
+form {
+  display: grid;
+  gap: 10px;
+}
+
+input,
+select,
+button {
+  width: 100%;
+  font-size: 1.1rem;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--color-borde);
+  font-family: inherit;
+  background: white;
+  color: var(--color-texto);
+}
+
+#monto {
+  font-size: 1.6rem;
+  font-weight: bold;
+}
+
+button[type="submit"] {
+  background: var(--color-principal);
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#a-cobrar {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--color-aviso);
+  font-size: 1.3rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* Totales */
+.total-principal {
+  font-size: 2rem;
+  font-weight: bold;
+  margin: 0 0 12px;
+  color: var(--color-principal);
+}
+
+.totales {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.totales p {
+  margin: 0;
+  padding: 10px;
+  background: var(--color-fondo);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: var(--color-suave);
+}
+
+.totales strong {
+  display: block;
+  font-size: 1.1rem;
+  color: var(--color-texto);
+}
+
+/* Listas */
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-fondo);
+}
+
+li:last-child {
+  border-bottom: none;
+}
+
+li button {
+  width: auto;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  color: var(--color-peligro);
+  border-color: var(--color-peligro);
+  cursor: pointer;
+}
+
+/* Etiquetas de los campos */
+.campo {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* Aviso de "Venta agregada" */
+#aviso {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 14px 24px;
+  border-radius: 12px;
+  background: var(--color-principal);
+  color: white;
+  font-size: 1.1rem;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}

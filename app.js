@@ -3,8 +3,10 @@ const formulario = document.getElementById("form-venta")
 const inputMonto = document.getElementById("monto")
 const selectCategoria = document.getElementById("categoria")
 const selectMedioPago = document.getElementById("medioPago")
+const campoFecha = document.getElementById("campo-fecha")
 const inputFecha = document.getElementById("fecha-acreditacion")
 const textoACobrar = document.getElementById("a-cobrar")
+const textoAviso = document.getElementById("aviso")
 const listaVentas = document.getElementById("lista-ventas")
 const listaTarjetas = document.getElementById("lista-tarjetas")
 const listaQrTransferencias = document.getElementById("lista-qr-transferencias")
@@ -35,8 +37,35 @@ const COMISIONES = {
 const MEDIOS_TARJETA = ["debito", "credito"]
 const MEDIOS_QR_TRANSFERENCIA = ["qr", "transferencia"]
 
+const NOMBRES = {
+    almacen: "Almacén",
+    cigarrillos: "Cigarrillos",
+    efectivo: "Efectivo",
+    qr: "QR",
+    transferencia: "Transferencia",
+    debito: "Débito",
+    credito: "Crédito"
+}
+
 // Datos
 const ventas = JSON.parse(localStorage.getItem("ventas")) || []
+let temporizadorAviso = null
+
+// Funciones de formato
+function formatearPlata(numero) {
+    // 10300 → "$ 10.300"
+    return numero.toLocaleString("es-AR", {
+        style: "currency",
+        currency: "ARS",
+        maximumFractionDigits: 0
+    })
+}
+
+function formatearFecha(fecha) {
+    // "2026-12-10" → "10/12"
+    const [anio, mes, dia] = fecha.split("-")
+    return `${dia}/${mes}`
+}
 
 // Funciones
 function fechaDeHoy() {
@@ -58,9 +87,22 @@ function calcularRecargo(importe, medioPago) {
     return Math.round(importe * RECARGOS[medioPago])
 }
 
+function mostrarAviso(texto) {
+    textoAviso.textContent = texto
+    textoAviso.hidden = false
+
+    // Si ya había un aviso esperando para irse, lo cancelamos
+    clearTimeout(temporizadorAviso)
+
+    // A los 2 segundos, se oculta solo
+    temporizadorAviso = setTimeout(function () {
+        textoAviso.hidden = true
+    }, 2000)
+}
+
 function actualizarCampoFecha() {
     const esTarjeta = MEDIOS_TARJETA.includes(selectMedioPago.value)
-    inputFecha.hidden = !esTarjeta
+    campoFecha.hidden = !esTarjeta
     inputFecha.required = esTarjeta
 }
 
@@ -75,7 +117,7 @@ function actualizarACobrar() {
     }
 
     const cobrado = importe + calcularRecargo(importe, medioPago)
-    textoACobrar.textContent = `Cobrar en posnet: $${cobrado}`
+    textoACobrar.textContent = `Cobrar en posnet: ${formatearPlata(cobrado)}`
     textoACobrar.hidden = false
 }
 
@@ -85,7 +127,7 @@ function guardarVentas() {
 
 function borrarVenta(id) {
     const venta = ventas.find(v => v.id === id)
-    const confirmado = confirm(`¿Borrar la venta de $${venta.importe} (${venta.hora})?`)
+    const confirmado = confirm(`¿Borrar la venta de ${formatearPlata(venta.importe)} (${venta.hora})?`)
     if (!confirmado) {
         return
     }
@@ -94,12 +136,20 @@ function borrarVenta(id) {
     ventas.splice(posicion, 1)
     guardarVentas()
     mostrarTodo()
+    mostrarAviso("✓ Venta borrada")
+}
+
+function crearItem(texto) {
+    const item = document.createElement("li")
+    const span = document.createElement("span")
+    span.textContent = texto
+    item.appendChild(span)
+    return item
 }
 
 function mostrarVenta(venta) {
     // Hoja de ventas: todas, con botón para borrar
-    const itemVenta = document.createElement("li")
-    itemVenta.textContent = `${venta.hora} - $${venta.importe} - ${venta.categoria} `
+    const itemVenta = crearItem(`${venta.hora} · ${formatearPlata(venta.importe)} · ${NOMBRES[venta.categoria]}`)
 
     const botonBorrar = document.createElement("button")
     botonBorrar.textContent = "Borrar"
@@ -111,15 +161,13 @@ function mostrarVenta(venta) {
 
     // Cuaderno de tarjetas: débito y crédito
     if (MEDIOS_TARJETA.includes(venta.medioPago)) {
-        const item = document.createElement("li")
-        item.textContent = `${venta.hora} - ${venta.medioPago} - $${venta.cobrado} - acredita: ${venta.fechaAcreditacion}`
+        const item = crearItem(`${venta.hora} · ${NOMBRES[venta.medioPago]} · ${formatearPlata(venta.cobrado)} · acredita ${formatearFecha(venta.fechaAcreditacion)}`)
         listaTarjetas.appendChild(item)
     }
 
     // Cuaderno de QR y transferencias
     if (MEDIOS_QR_TRANSFERENCIA.includes(venta.medioPago)) {
-        const item = document.createElement("li")
-        item.textContent = `${venta.hora} - ${venta.medioPago} - $${venta.importe}`
+        const item = crearItem(`${venta.hora} · ${NOMBRES[venta.medioPago]} · ${formatearPlata(venta.importe)}`)
         listaQrTransferencias.appendChild(item)
     }
 }
@@ -150,12 +198,12 @@ function actualizarTotales() {
         }
     }
 
-    textoTotal.textContent = `$${total}`
-    textoTotalAlmacen.textContent = `Almacén: $${totalAlmacen}`
-    textoTotalCigarrillos.textContent = `Cigarrillos: $${totalCigarrillos}`
-    textoTotalEfectivo.textContent = `Efectivo: $${totalEfectivo}`
-    textoTotalVirtual.textContent = `Virtual: $${totalVirtual}`
-    textoTotalTarjetas.textContent = `Tarjetas: $${totalTarjetas}`
+    textoTotal.textContent = formatearPlata(total)
+    textoTotalAlmacen.textContent = formatearPlata(totalAlmacen)
+    textoTotalCigarrillos.textContent = formatearPlata(totalCigarrillos)
+    textoTotalEfectivo.textContent = formatearPlata(totalEfectivo)
+    textoTotalVirtual.textContent = formatearPlata(totalVirtual)
+    textoTotalTarjetas.textContent = formatearPlata(totalTarjetas)
 }
 
 function mostrarTodo() {
@@ -202,6 +250,7 @@ formulario.addEventListener("submit", function (event) {
     ventas.push(venta)
     guardarVentas()
     mostrarTodo()
+    mostrarAviso(`✓ Venta de ${formatearPlata(importe)} agregada`)
 
     // Dejar el formulario listo para la próxima venta
     inputMonto.value = ""

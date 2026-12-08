@@ -2,46 +2,79 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Kiosco</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiosco - Ventas</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Ventas del día</h1>
+  <main>
+    <h1>Ventas del día</h1>
 
-  <form id="form-venta">
-    <input type="number" id="monto" placeholder="Monto" required>
-    <select id="categoria">
-      <option value="almacen">Almacén</option>
-      <option value="cigarrillos">Cigarrillos</option>
-    </select>
-    <select id="medioPago">
-      <option value="efectivo">Efectivo</option>
-      <option value="qr">QR</option>
-      <option value="transferencia">Transferencia</option>
-      <option value="debito">Débito</option>
-      <option value="credito">Crédito</option>
-    </select>
-    <input type="date" id="fecha-acreditacion" hidden>
-    <p id="a-cobrar" hidden></p>
-    <button type="submit">Agregar venta</button>
-  </form>
+    <section class="card">
+      <form id="form-venta">
+        <label class="campo">
+          Monto de la venta
+          <input type="number" id="monto" placeholder="Ej: 1500" inputmode="numeric" required>
+        </label>
 
-  <h2>Hoja de ventas</h2>
-  <ul id="lista-ventas"></ul>
+        <label class="campo">
+          Categoría
+          <select id="categoria">
+            <option value="almacen">Almacén</option>
+            <option value="cigarrillos">Cigarrillos</option>
+          </select>
+        </label>
 
-  <h2>Tarjetas</h2>
-  <ul id="lista-tarjetas"></ul>
+        <label class="campo">
+          Medio de pago
+          <select id="medioPago">
+            <option value="efectivo">Efectivo</option>
+            <option value="qr">QR</option>
+            <option value="transferencia">Transferencia</option>
+            <option value="debito">Débito</option>
+            <option value="credito">Crédito</option>
+          </select>
+        </label>
 
-  <h2>QR y transferencias</h2>
-  <ul id="lista-qr-transferencias"></ul>
+        <label class="campo" id="campo-fecha" hidden>
+          Fecha de acreditación (la del posnet)
+          <input type="date" id="fecha-acreditacion">
+        </label>
 
-  <h2>Total del día</h2>
-  <p id="total">$0</p>
-  <p id="total-almacen">Almacén: $0</p>
-  <p id="total-cigarrillos">Cigarrillos: $0</p>
-  <p id="total-efectivo">Efectivo: $0</p>
-  <p id="total-virtual">Virtual: $0</p>
-  <p id="total-tarjetas">Tarjetas: $0</p>
+        <p id="a-cobrar" hidden></p>
+        <button type="submit">Agregar venta</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Total del día</h2>
+      <p class="total-principal" id="total">$0</p>
+      <div class="totales">
+        <p>Almacén <strong id="total-almacen">$0</strong></p>
+        <p>Cigarrillos <strong id="total-cigarrillos">$0</strong></p>
+        <p>Efectivo <strong id="total-efectivo">$0</strong></p>
+        <p>Virtual <strong id="total-virtual">$0</strong></p>
+        <p>Tarjetas <strong id="total-tarjetas">$0</strong></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Hoja de ventas</h2>
+      <ul id="lista-ventas"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Tarjetas</h2>
+      <ul id="lista-tarjetas"></ul>
+    </section>
+
+    <section class="card">
+      <h2>QR y transferencias</h2>
+      <ul id="lista-qr-transferencias"></ul>
+    </section>
+  </main>
+
+  <p id="aviso" hidden></p>
 
   <script src="app.js"></script>
 </body>
-</html>
