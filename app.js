@@ -10,6 +10,9 @@ const textoAviso = document.getElementById("aviso")
 const listaVentas = document.getElementById("lista-ventas")
 const listaTarjetas = document.getElementById("lista-tarjetas")
 const listaQrTransferencias = document.getElementById("lista-qr-transferencias")
+const textoCantVentas = document.getElementById("cant-ventas")
+const textoCantTarjetas = document.getElementById("cant-tarjetas")
+const textoCantQrTransferencias = document.getElementById("cant-qr-transferencias")
 const textoTotal = document.getElementById("total")
 const textoTotalAlmacen = document.getElementById("total-almacen")
 const textoTotalCigarrillos = document.getElementById("total-cigarrillos")
@@ -58,6 +61,16 @@ function formatearPlata(numero) {
         style: "currency",
         currency: "ARS",
         maximumFractionDigits: 0
+    })
+}
+
+function formatearPlataConCentavos(numero) {
+    // 8102.0632 → "$ 8.102,06"
+    return numero.toLocaleString("es-AR", {
+        style: "currency",
+        currency: "ARS",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
     })
 }
 
@@ -161,7 +174,10 @@ function mostrarVenta(venta) {
 
     // Cuaderno de tarjetas: débito y crédito
     if (MEDIOS_TARJETA.includes(venta.medioPago)) {
-        const item = crearItem(`${venta.hora} · ${NOMBRES[venta.medioPago]} · ${formatearPlata(venta.cobrado)} · acredita ${formatearFecha(venta.fechaAcreditacion)}`)
+        // Si la venta es vieja y no tiene "acreditado", lo calculamos
+        const acreditado = venta.acreditado ?? venta.cobrado - venta.comision
+
+        const item = crearItem(`${venta.hora} · ${NOMBRES[venta.medioPago]} · ${formatearPlata(venta.cobrado)} → ${formatearPlataConCentavos(acreditado)} · acredita ${formatearFecha(venta.fechaAcreditacion)}`)
         listaTarjetas.appendChild(item)
     }
 
@@ -206,16 +222,30 @@ function actualizarTotales() {
     textoTotalTarjetas.textContent = formatearPlata(totalTarjetas)
 }
 
+function actualizarCantidades() {
+    const deHoy = ventasDeHoy()
+    const cantTarjetas = deHoy.filter(v => MEDIOS_TARJETA.includes(v.medioPago)).length
+    const cantQrTransferencias = deHoy.filter(v => MEDIOS_QR_TRANSFERENCIA.includes(v.medioPago)).length
+
+    textoCantVentas.textContent = `(${deHoy.length})`
+    textoCantTarjetas.textContent = `(${cantTarjetas})`
+    textoCantQrTransferencias.textContent = `(${cantQrTransferencias})`
+}
+
 function mostrarTodo() {
     // Vaciar las listas y volver a dibujarlas desde cero
     listaVentas.innerHTML = ""
     listaTarjetas.innerHTML = ""
     listaQrTransferencias.innerHTML = ""
 
-    for (const v of ventasDeHoy()) {
+    // Las más nuevas primero
+    const masNuevasPrimero = ventasDeHoy().slice().reverse()
+    for (const v of masNuevasPrimero) {
         mostrarVenta(v)
     }
+
     actualizarTotales()
+    actualizarCantidades()
 }
 
 // Eventos
@@ -233,6 +263,7 @@ formulario.addEventListener("submit", function (event) {
     const recargo = calcularRecargo(importe, medioPago)
     const cobrado = importe + recargo
     const comision = cobrado * COMISIONES[medioPago]
+    const acreditado = cobrado - comision
 
     const venta = {
         id: Date.now(),
@@ -244,6 +275,7 @@ formulario.addEventListener("submit", function (event) {
         recargo,
         cobrado,
         comision,
+        acreditado,
         fechaAcreditacion: inputFecha.value
     }
 

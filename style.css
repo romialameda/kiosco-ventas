@@ -173,3 +173,31 @@ li button {
   font-weight: bold;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
+
+/* Listas plegables */
+summary {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  padding: 4px 0;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: "▸ ";
+}
+
+details[open] summary::before {
+  content: "▾ ";
+}
+
+details[open] summary {
+  margin-bottom: 12px;
+}

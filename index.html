@@ -14,7 +14,7 @@
       <form id="form-venta">
         <label class="campo">
           Monto de la venta
-          <input type="number" id="monto" placeholder="Ej: 1500" inputmode="numeric" required>
+          <input type="number" id="monto" placeholder="$" inputmode="numeric" required>
         </label>
 
         <label class="campo">
@@ -58,23 +58,24 @@
       </div>
     </section>
 
-    <section class="card">
-      <h2>Hoja de ventas</h2>
+    <details class="card">
+      <summary>Hoja de ventas <span id="cant-ventas">(0)</span></summary>
       <ul id="lista-ventas"></ul>
-    </section>
+    </details>
 
-    <section class="card">
-      <h2>Tarjetas</h2>
+    <details class="card">
+      <summary>Tarjetas <span id="cant-tarjetas">(0)</span></summary>
       <ul id="lista-tarjetas"></ul>
-    </section>
+    </details>
 
-    <section class="card">
-      <h2>QR y transferencias</h2>
+    <details class="card">
+      <summary>QR y transferencias <span id="cant-qr-transferencias">(0)</span></summary>
       <ul id="lista-qr-transferencias"></ul>
-    </section>
+    </details>
   </main>
 
   <p id="aviso" hidden></p>
 
   <script src="app.js"></script>
 </body>
+</html>
