@@ -1,0 +1,16 @@
+GET http://localhost:3000/ventas
+
+###
+
+POST http://localhost:3000/ventas
+Content-Type: application/json
+
+{
+    "importe": 2500,
+    "categoria": "almacen",
+    "medioPago": "debito"
+}
+
+###
+
+DELETE http://localhost:3000/ventas/1
