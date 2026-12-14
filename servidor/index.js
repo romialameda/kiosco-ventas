@@ -1,13 +1,12 @@
 const express = require("express")
+const cors = require("cors")
 
 const app = express()
 app.use(express.json())
+app.use(cors())
 const PUERTO = 3000
 
-const ventas = [
-    { id: 1, importe: 1500, categoria: "almacen", medioPago: "efectivo" },
-    { id: 2, importe: 3000, categoria: "cigarrillos", medioPago: "qr" }
-]
+const ventas = []
 
 app.get("/ventas", function (req, res) {
     res.json(ventas)
