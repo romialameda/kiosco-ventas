@@ -1,3 +1,6 @@
+// Dirección del servidor
+const API = "http://localhost:3000"
+
 // Elementos
 const formulario = document.getElementById("form-venta")
 const inputMonto = document.getElementById("monto")
@@ -51,7 +54,7 @@ const NOMBRES = {
 }
 
 // Datos
-const ventas = JSON.parse(localStorage.getItem("ventas")) || []
+let ventas = []
 let temporizadorAviso = null
 
 // Funciones de formato
@@ -134,20 +137,23 @@ function actualizarACobrar() {
     textoACobrar.hidden = false
 }
 
-function guardarVentas() {
-    localStorage.setItem("ventas", JSON.stringify(ventas))
+async function cargarVentas() {
+    const respuesta = await fetch(`${API}/ventas`)
+    ventas = await respuesta.json()
+    mostrarTodo()
 }
 
-function borrarVenta(id) {
+async function borrarVenta(id) {
     const venta = ventas.find(v => v.id === id)
     const confirmado = confirm(`¿Borrar la venta de ${formatearPlata(venta.importe)} (${venta.hora})?`)
     if (!confirmado) {
         return
     }
 
+    await fetch(`${API}/ventas/${id}`, { method: "DELETE" })
+
     const posicion = ventas.findIndex(v => v.id === id)
     ventas.splice(posicion, 1)
-    guardarVentas()
     mostrarTodo()
     mostrarAviso("✓ Venta borrada")
 }
@@ -253,8 +259,7 @@ selectMedioPago.addEventListener("change", actualizarCampoFecha)
 selectMedioPago.addEventListener("change", actualizarACobrar)
 inputMonto.addEventListener("input", actualizarACobrar)
 
-formulario.addEventListener("submit", function (event) {
-    event.preventDefault();
+formulario.addEventListener("submit", async function (event) {    event.preventDefault();
 
     const importe = Number(inputMonto.value)
     const categoria = selectCategoria.value
@@ -279,8 +284,13 @@ formulario.addEventListener("submit", function (event) {
         fechaAcreditacion: inputFecha.value
     }
 
-    ventas.push(venta)
-    guardarVentas()
+    const respuesta = await fetch(`${API}/ventas`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(venta)
+    })
+    const ventaGuardada = await respuesta.json()
+    ventas.push(ventaGuardada)
     mostrarTodo()
     mostrarAviso(`✓ Venta de ${formatearPlata(importe)} agregada`)
 
@@ -294,4 +304,4 @@ formulario.addEventListener("submit", function (event) {
 })
 
 // Al abrir la página
-mostrarTodo()
+cargarVentas()
