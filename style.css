@@ -201,3 +201,7 @@ details[open] summary::before {
 details[open] summary {
   margin-bottom: 12px;
 }
+
+#aviso.error {
+  background: var(--color-peligro);
+}

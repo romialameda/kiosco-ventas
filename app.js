@@ -22,6 +22,7 @@ const textoTotalCigarrillos = document.getElementById("total-cigarrillos")
 const textoTotalEfectivo = document.getElementById("total-efectivo")
 const textoTotalVirtual = document.getElementById("total-virtual")
 const textoTotalTarjetas = document.getElementById("total-tarjetas")
+const botonAgregar = formulario.querySelector("button[type=submit]")
 
 // Configuración
 const RECARGOS = {
@@ -103,17 +104,18 @@ function calcularRecargo(importe, medioPago) {
     return Math.round(importe * RECARGOS[medioPago])
 }
 
-function mostrarAviso(texto) {
+function mostrarAviso(texto, esError = false) {
     textoAviso.textContent = texto
+    textoAviso.classList.toggle("error", esError)
     textoAviso.hidden = false
 
     // Si ya había un aviso esperando para irse, lo cancelamos
     clearTimeout(temporizadorAviso)
 
-    // A los 2 segundos, se oculta solo
+    // Los errores se quedan más tiempo, para que se lean bien
     temporizadorAviso = setTimeout(function () {
         textoAviso.hidden = true
-    }, 2000)
+    }, esError ? 4000 : 2000)
 }
 
 function actualizarCampoFecha() {
@@ -138,9 +140,17 @@ function actualizarACobrar() {
 }
 
 async function cargarVentas() {
-    const respuesta = await fetch(`${API}/ventas`)
-    ventas = await respuesta.json()
-    mostrarTodo()
+    try {
+        const respuesta = await fetch(`${API}/ventas`)
+        if (!respuesta.ok) {
+            throw new Error("El servidor respondió con error")
+        }
+        ventas = await respuesta.json()
+        mostrarTodo()
+    } catch (error) {
+        console.error(error)
+        mostrarAviso("No se pudieron cargar las ventas. Revisá la conexión.", true)
+    }
 }
 
 async function borrarVenta(id) {
@@ -150,12 +160,20 @@ async function borrarVenta(id) {
         return
     }
 
-    await fetch(`${API}/ventas/${id}`, { method: "DELETE" })
+    try {
+        const respuesta = await fetch(`${API}/ventas/${id}`, { method: "DELETE" })
+        if (!respuesta.ok) {
+            throw new Error("El servidor respondió con error")
+        }
 
-    const posicion = ventas.findIndex(v => v.id === id)
-    ventas.splice(posicion, 1)
-    mostrarTodo()
-    mostrarAviso("✓ Venta borrada")
+        const posicion = ventas.findIndex(v => v.id === id)
+        ventas.splice(posicion, 1)
+        mostrarTodo()
+        mostrarAviso("✓ Venta borrada")
+    } catch (error) {
+        console.error(error)
+        mostrarAviso("No se pudo borrar la venta. Revisá la conexión.", true)
+    }
 }
 
 function crearItem(texto) {
@@ -180,10 +198,7 @@ function mostrarVenta(venta) {
 
     // Cuaderno de tarjetas: débito y crédito
     if (MEDIOS_TARJETA.includes(venta.medioPago)) {
-        // Si la venta es vieja y no tiene "acreditado", lo calculamos
-        const acreditado = venta.acreditado ?? venta.cobrado - venta.comision
-
-        const item = crearItem(`${venta.hora} · ${NOMBRES[venta.medioPago]} · ${formatearPlata(venta.cobrado)} → ${formatearPlataConCentavos(acreditado)} · acredita ${formatearFecha(venta.fechaAcreditacion)}`)
+        const item = crearItem(`${venta.hora} · ${NOMBRES[venta.medioPago]} · ${formatearPlata(venta.cobrado)} → ${formatearPlataConCentavos(venta.acreditado)} · acredita ${formatearFecha(venta.fechaAcreditacion)}`)
         listaTarjetas.appendChild(item)
     }
 
@@ -259,7 +274,8 @@ selectMedioPago.addEventListener("change", actualizarCampoFecha)
 selectMedioPago.addEventListener("change", actualizarACobrar)
 inputMonto.addEventListener("input", actualizarACobrar)
 
-formulario.addEventListener("submit", async function (event) {    event.preventDefault();
+formulario.addEventListener("submit", async function (event) {
+    event.preventDefault()
 
     const importe = Number(inputMonto.value)
     const categoria = selectCategoria.value
@@ -270,8 +286,8 @@ formulario.addEventListener("submit", async function (event) {    event.preventD
     const comision = cobrado * COMISIONES[medioPago]
     const acreditado = cobrado - comision
 
+    // El id lo pone la base de datos
     const venta = {
-        id: Date.now(),
         fecha: fechaDeHoy(),
         hora: horaActual(),
         importe,
@@ -284,23 +300,38 @@ formulario.addEventListener("submit", async function (event) {    event.preventD
         fechaAcreditacion: inputFecha.value
     }
 
-    const respuesta = await fetch(`${API}/ventas`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(venta)
-    })
-    const ventaGuardada = await respuesta.json()
-    ventas.push(ventaGuardada)
-    mostrarTodo()
-    mostrarAviso(`✓ Venta de ${formatearPlata(importe)} agregada`)
+    // Desactivar el botón para que no se cargue dos veces
+    botonAgregar.disabled = true
 
-    // Dejar el formulario listo para la próxima venta
-    inputMonto.value = ""
-    inputFecha.value = ""
-    selectMedioPago.value = "efectivo"
-    actualizarCampoFecha()
-    actualizarACobrar()
-    inputMonto.focus()
+    try {
+        const respuesta = await fetch(`${API}/ventas`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(venta)
+        })
+        if (!respuesta.ok) {
+            throw new Error("El servidor respondió con error")
+        }
+
+        const ventaGuardada = await respuesta.json()
+        ventas.push(ventaGuardada)
+        mostrarTodo()
+        mostrarAviso(`✓ Venta de ${formatearPlata(importe)} agregada`)
+
+        // Dejar el formulario listo para la próxima venta
+        inputMonto.value = ""
+        inputFecha.value = ""
+        selectMedioPago.value = "efectivo"
+        actualizarCampoFecha()
+        actualizarACobrar()
+        inputMonto.focus()
+    } catch (error) {
+        // Si falla, el formulario no se limpia, para poder reintentar
+        console.error(error)
+        mostrarAviso("No se pudo guardar la venta. Revisá la conexión e intentá de nuevo.", true)
+    } finally {
+        botonAgregar.disabled = false
+    }
 })
 
 // Al abrir la página
