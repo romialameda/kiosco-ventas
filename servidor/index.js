@@ -1,5 +1,6 @@
 const express = require("express")
 const cors = require("cors")
+const pool = require("./db")
 
 const app = express()
 app.use(express.json())
@@ -8,8 +9,16 @@ const PUERTO = 3000
 
 const ventas = []
 
-app.get("/ventas", function (req, res) {
-    res.json(ventas)
+app.get("/ventas", async function (req, res) {
+    const resultado = await pool.query(`
+        SELECT id, fecha, hora, importe, categoria,
+               medio_pago AS "medioPago",
+               recargo, cobrado, comision, acreditado,
+               fecha_acreditacion AS "fechaAcreditacion"
+        FROM ventas
+        ORDER BY id
+    `)
+    res.json(resultado.rows)
 })
 
 app.post("/ventas", function (req, res) {
