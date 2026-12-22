@@ -14,3 +14,20 @@ Content-Type: application/json
 ###
 
 DELETE http://localhost:3000/ventas/1
+
+
+###
+
+# @name login
+POST http://localhost:3000/login
+Content-Type: application/json
+
+{
+    "usuario": "kiosco",
+    "password": "****"
+}
+
+###
+
+GET http://localhost:3000/ventas
+Authorization: Bearer {{login.response.body.token}}

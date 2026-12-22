@@ -1,6 +1,8 @@
 const express = require("express")
 const cors = require("cors")
 const pool = require("./db")
+const bcrypt = require("bcryptjs")
+const jwt = require("jsonwebtoken")
 
 const app = express()
 const PUERTO = 3000
@@ -23,6 +25,24 @@ app.get("/", function (req, res) {
 const CATEGORIAS = ["almacen", "cigarrillos"]
 const MEDIOS_PAGO = ["efectivo", "qr", "transferencia", "debito", "credito"]
 
+function verificarToken(req, res, next) {
+    const encabezado = req.headers.authorization || ""
+    const token = encabezado.startsWith("Bearer ") ? encabezado.slice(7) : null
+
+    if (!token) {
+        return res.status(401).json({ error: "Tenés que iniciar sesión" })
+    }
+
+    try {
+        req.usuario = jwt.verify(token, process.env.JWT_SECRET)
+        next()
+    } catch (error) {
+        return res.status(401).json({ error: "La sesión venció, iniciá sesión de nuevo" })
+    }
+}
+
+app.use("/ventas", verificarToken)
+
 // Traer todas las ventas
 app.get("/ventas", async function (req, res) {
     try {
@@ -31,6 +51,37 @@ app.get("/ventas", async function (req, res) {
     } catch (error) {
         console.error(error)
         res.status(500).json({ error: "No se pudieron traer las ventas" })
+    }
+})
+
+app.post("/login", async function (req, res) {
+    const { usuario, password } = req.body
+
+    if (!usuario || !password) {
+        return res.status(400).json({ error: "Faltan el usuario o la contraseña" })
+    }
+
+    try {
+        const resultado = await pool.query(
+            "SELECT id, usuario, password_hash FROM usuarios WHERE usuario = $1",
+            [usuario]
+        )
+        const encontrado = resultado.rows[0]
+        const passwordOk = encontrado && await bcrypt.compare(password, encontrado.password_hash)
+
+        if (!passwordOk) {
+            return res.status(401).json({ error: "Usuario o contraseña incorrectos" })
+        }
+
+        const token = jwt.sign(
+            { id: encontrado.id, usuario: encontrado.usuario },
+            process.env.JWT_SECRET,
+            { expiresIn: "30d" }
+        )
+        res.json({ token })
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ error: "No se pudo iniciar sesión" })
     }
 })
 
