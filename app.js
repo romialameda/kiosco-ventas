@@ -1,7 +1,7 @@
 // Si la app está publicada en GitHub Pages, usa el servidor online.
 // Si la estoy probando en mi compu, usa el servidor local.
 const API = location.hostname === "romialameda.github.io"
-    ? "https://kiosco-ventas-xxxx.onrender.com"
+    ? "https://kiosco-ventas.onrender.com"
     : "http://localhost:3000"
 
 // Elementos: login
