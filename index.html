@@ -16,22 +16,34 @@
   <main>
 
     <!-- Pantalla de login -->
-     <section id="pantalla-login" class="card" hidden>
+    <section id="pantalla-login" class="card" hidden>
       <div class="marca-login">
         <img src="iconos/palmera.svg" alt="" width="64" height="67" class="logo-login">
         <p class="nombre-marca">La Palmera</p>
         <p class="subtitulo-marca">KIOSCO</p>
       </div>
       <h1>Iniciar sesión</h1>
+      <form id="form-login">
+        <label class="campo">
+          Usuario
+          <input type="text" id="login-usuario" autocomplete="username" autocapitalize="none" required>
+        </label>
+        <label class="campo">
+          Contraseña
+          <input type="password" id="login-password" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Entrar</button>
+      </form>
+    </section>
 
     <!-- La app -->
     <div id="pantalla-app" hidden>
-        <div class="encabezado">
-          <div class="marca">
-            <img src="iconos/palmera.svg" alt="" width="32" height="34" class="logo-chico">
-            <h1>Ventas del día</h1>
-          </div>
-          <button type="button" id="btn-cerrar-sesion" class="boton-link">Cerrar sesión</button>
+      <div class="encabezado">
+        <div class="marca">
+          <img src="iconos/palmera.svg" alt="" width="32" height="34" class="logo-chico">
+          <h1>Ventas del día</h1>
+        </div>
+        <button type="button" id="btn-cerrar-sesion" class="boton-link">Cerrar sesión</button>
       </div>
 
       <section class="card">
