@@ -8,33 +8,27 @@
   <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1F6B45">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <main>
 
     <!-- Pantalla de login -->
-    <section id="pantalla-login" class="card" hidden>
-      <img src="iconos/icono.svg" alt="" class="logo-login">
+     <section id="pantalla-login" class="card" hidden>
+      <div class="marca-login">
+        <img src="iconos/palmera.svg" alt="" width="64" height="67" class="logo-login">
+        <p class="nombre-marca">La Palmera</p>
+        <p class="subtitulo-marca">KIOSCO</p>
+      </div>
       <h1>Iniciar sesión</h1>
-      <form id="form-login">
-        <label class="campo">
-          Usuario
-          <input type="text" id="login-usuario" autocomplete="username" autocapitalize="none" required>
-        </label>
-        <label class="campo">
-          Contraseña
-          <input type="password" id="login-password" autocomplete="current-password" required>
-        </label>
-        <button type="submit">Entrar</button>
-      </form>
-    </section>
 
     <!-- La app -->
     <div id="pantalla-app" hidden>
         <div class="encabezado">
           <div class="marca">
-            <img src="iconos/icono.svg" alt="" class="logo-chico">
+            <img src="iconos/palmera.svg" alt="" width="32" height="34" class="logo-chico">
             <h1>Ventas del día</h1>
           </div>
           <button type="button" id="btn-cerrar-sesion" class="boton-link">Cerrar sesión</button>
@@ -108,6 +102,6 @@
 
   <p id="aviso" hidden></p>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
