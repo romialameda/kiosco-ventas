@@ -5,10 +5,16 @@ const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
 
 const app = express()
-const PUERTO = 3000
+const PUERTO = process.env.PORT || 3000
 
 app.use(express.json())
-app.use(cors())
+app.use(cors({
+    origin: [
+        "https://romialameda.github.io",
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
+    ]
+}))
 
 // Columnas que devolvemos, con los nombres que espera la app
 const COLUMNAS = `

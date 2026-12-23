@@ -205,3 +205,26 @@ details[open] summary {
 #aviso.error {
   background: var(--color-peligro);
 }
+
+/* Login y encabezado */
+#form-login {
+  display: grid;
+  gap: 10px;
+}
+
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.boton-link {
+  width: auto;
+  padding: 8px 12px;
+  font-size: 0.95rem;
+  background: none;
+  border: none;
+  color: var(--color-suave);
+  text-decoration: underline;
+  cursor: pointer;
+}

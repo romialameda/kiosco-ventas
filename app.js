@@ -1,7 +1,15 @@
 // Dirección del servidor
 const API = "http://localhost:3000"
 
-// Elementos
+// Elementos: login
+const pantallaLogin = document.getElementById("pantalla-login")
+const pantallaApp = document.getElementById("pantalla-app")
+const formularioLogin = document.getElementById("form-login")
+const inputLoginUsuario = document.getElementById("login-usuario")
+const inputLoginPassword = document.getElementById("login-password")
+const botonCerrarSesion = document.getElementById("btn-cerrar-sesion")
+
+// Elementos: ventas
 const formulario = document.getElementById("form-venta")
 const inputMonto = document.getElementById("monto")
 const selectCategoria = document.getElementById("categoria")
@@ -56,6 +64,7 @@ const NOMBRES = {
 
 // Datos
 let ventas = []
+let token = localStorage.getItem("token")
 let temporizadorAviso = null
 
 // Funciones de formato
@@ -82,6 +91,50 @@ function formatearFecha(fecha) {
     // "2026-12-10" → "10/12"
     const [anio, mes, dia] = fecha.split("-")
     return `${dia}/${mes}`
+}
+
+// Funciones de sesión
+function mostrarLogin() {
+    pantallaApp.hidden = true
+    pantallaLogin.hidden = false
+    inputLoginUsuario.focus()
+}
+
+function mostrarApp() {
+    pantallaLogin.hidden = true
+    pantallaApp.hidden = false
+    cargarVentas()
+}
+
+function cerrarSesion() {
+    token = null
+    localStorage.removeItem("token")
+    ventas = []
+    mostrarLogin()
+}
+
+// Hace un pedido al servidor mandando el token.
+// Si el servidor dice que la sesión no es válida (401), vuelve al login.
+async function pedir(ruta, opciones = {}) {
+    const respuesta = await fetch(`${API}${ruta}`, {
+        ...opciones,
+        headers: {
+            ...opciones.headers,
+            Authorization: `Bearer ${token}`
+        }
+    })
+
+    if (respuesta.status === 401) {
+        cerrarSesion()
+        mostrarAviso("Tu sesión venció. Iniciá sesión de nuevo.", true)
+        throw new Error("Sesión inválida")
+    }
+
+    if (!respuesta.ok) {
+        throw new Error("El servidor respondió con error")
+    }
+
+    return respuesta
 }
 
 // Funciones
@@ -141,15 +194,14 @@ function actualizarACobrar() {
 
 async function cargarVentas() {
     try {
-        const respuesta = await fetch(`${API}/ventas`)
-        if (!respuesta.ok) {
-            throw new Error("El servidor respondió con error")
-        }
+        const respuesta = await pedir("/ventas")
         ventas = await respuesta.json()
         mostrarTodo()
     } catch (error) {
         console.error(error)
-        mostrarAviso("No se pudieron cargar las ventas. Revisá la conexión.", true)
+        if (token) {
+            mostrarAviso("No se pudieron cargar las ventas. Revisá la conexión.", true)
+        }
     }
 }
 
@@ -161,10 +213,7 @@ async function borrarVenta(id) {
     }
 
     try {
-        const respuesta = await fetch(`${API}/ventas/${id}`, { method: "DELETE" })
-        if (!respuesta.ok) {
-            throw new Error("El servidor respondió con error")
-        }
+        await pedir(`/ventas/${id}`, { method: "DELETE" })
 
         const posicion = ventas.findIndex(v => v.id === id)
         ventas.splice(posicion, 1)
@@ -172,7 +221,9 @@ async function borrarVenta(id) {
         mostrarAviso("✓ Venta borrada")
     } catch (error) {
         console.error(error)
-        mostrarAviso("No se pudo borrar la venta. Revisá la conexión.", true)
+        if (token) {
+            mostrarAviso("No se pudo borrar la venta. Revisá la conexión.", true)
+        }
     }
 }
 
@@ -269,7 +320,42 @@ function mostrarTodo() {
     actualizarCantidades()
 }
 
-// Eventos
+// Eventos: login
+formularioLogin.addEventListener("submit", async function (event) {
+    event.preventDefault()
+
+    try {
+        const respuesta = await fetch(`${API}/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                usuario: inputLoginUsuario.value.trim(),
+                password: inputLoginPassword.value
+            })
+        })
+
+        if (respuesta.status === 401) {
+            mostrarAviso("Usuario o contraseña incorrectos", true)
+            return
+        }
+        if (!respuesta.ok) {
+            throw new Error("El servidor respondió con error")
+        }
+
+        const datos = await respuesta.json()
+        token = datos.token
+        localStorage.setItem("token", token)
+        inputLoginPassword.value = ""
+        mostrarApp()
+    } catch (error) {
+        console.error(error)
+        mostrarAviso("No se pudo iniciar sesión. Revisá la conexión.", true)
+    }
+})
+
+botonCerrarSesion.addEventListener("click", cerrarSesion)
+
+// Eventos: ventas
 selectMedioPago.addEventListener("change", actualizarCampoFecha)
 selectMedioPago.addEventListener("change", actualizarACobrar)
 inputMonto.addEventListener("input", actualizarACobrar)
@@ -304,14 +390,11 @@ formulario.addEventListener("submit", async function (event) {
     botonAgregar.disabled = true
 
     try {
-        const respuesta = await fetch(`${API}/ventas`, {
+        const respuesta = await pedir("/ventas", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(venta)
         })
-        if (!respuesta.ok) {
-            throw new Error("El servidor respondió con error")
-        }
 
         const ventaGuardada = await respuesta.json()
         ventas.push(ventaGuardada)
@@ -328,11 +411,17 @@ formulario.addEventListener("submit", async function (event) {
     } catch (error) {
         // Si falla, el formulario no se limpia, para poder reintentar
         console.error(error)
-        mostrarAviso("No se pudo guardar la venta. Revisá la conexión e intentá de nuevo.", true)
+        if (token) {
+            mostrarAviso("No se pudo guardar la venta. Revisá la conexión e intentá de nuevo.", true)
+        }
     } finally {
         botonAgregar.disabled = false
     }
 })
 
-// Al abrir la página
-cargarVentas()
+// Al abrir la página: si ya hay sesión, mostrar la app; si no, el login
+if (token) {
+    mostrarApp()
+} else {
+    mostrarLogin()
+}
